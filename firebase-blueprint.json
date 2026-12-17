@@ -2,275 +2,219 @@
   "entities": {
     "Workspace": {
       "title": "Workspace",
-      "description": "A private studio workspace owned by a user and optionally shared with invited team members.",
+      "description": "A private studio workspace owned by a user and shared with invited team members.",
       "type": "object",
       "properties": {
-        "name": {
-          "type": "string",
-          "description": "Display name of the studio workspace",
-          "minLength": 1,
-          "maxLength": 100
-        },
-        "ownerId": {
-          "type": "string",
-          "description": "Firebase Auth UID of the workspace owner",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "ownerEmail": {
-          "type": "string",
-          "format": "email",
-          "description": "Verified email of the workspace owner",
-          "minLength": 3,
-          "maxLength": 150
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the workspace was created"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the workspace was last updated"
-        }
+        "name": { "type": "string", "description": "Display name of the studio workspace" },
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the workspace owner" },
+        "ownerEmail": { "type": "string", "format": "email", "description": "Verified email of the owner" },
+        "ownerName": { "type": "string", "description": "Display name of the owner" },
+        "memberUids": { "type": "array", "description": "Bounded list of active member UIDs (max 50)" },
+        "invitedEmails": { "type": "array", "description": "Bounded list of invited member emails (max 50)" },
+        "planId": { "type": "string", "enum": ["free", "solo", "studio", "agency", "scale"] },
+        "billingInterval": { "type": "string", "enum": ["monthly", "annual"] },
+        "currency": { "type": "string", "enum": ["USD", "INR", "AED"] },
+        "trialActive": { "type": "boolean" },
+        "foundingMember": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
       },
-      "required": ["name", "ownerId", "ownerEmail", "createdAt", "updatedAt"]
+      "required": ["name", "ownerId", "ownerEmail", "ownerName", "memberUids", "createdAt", "updatedAt"]
     },
     "WorkspaceMember": {
       "title": "WorkspaceMember",
-      "description": "Role-based access control record for a member in a workspace.",
+      "description": "Role-based access control member record for a workspace.",
       "type": "object",
       "properties": {
-        "workspaceId": {
-          "type": "string",
-          "description": "Parent workspace ID",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "userId": {
-          "type": "string",
-          "description": "UID of the member",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "Email address of the team member",
-          "minLength": 3,
-          "maxLength": 150
-        },
-        "name": {
-          "type": "string",
-          "description": "Display name of the team member",
-          "minLength": 1,
-          "maxLength": 100
-        },
-        "role": {
-          "type": "string",
-          "description": "Assigned RBAC role in the workspace",
-          "enum": ["Owner", "Admin", "Manager", "Editor", "Viewer"]
-        },
-        "status": {
-          "type": "string",
-          "description": "Invitation status of the team member",
-          "enum": ["active", "invited"]
-        },
-        "addedByUid": {
-          "type": "string",
-          "description": "UID of the Owner or Admin who added this member",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when member record was created"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when member record was updated"
-        }
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "userId": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "avatar": { "type": "string" },
+        "role": { "type": "string", "enum": ["Owner", "Admin", "Manager", "Editor", "Viewer"] },
+        "status": { "type": "string", "enum": ["active", "invited"] },
+        "addedByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["workspaceId", "userId", "email", "name", "role", "status", "addedByUid", "createdAt", "updatedAt"]
+      "required": ["workspaceId", "ownerId", "userId", "email", "name", "avatar", "role", "status", "addedByUid", "memberUids", "createdAt", "updatedAt"]
     },
     "Client": {
       "title": "Client",
       "description": "A brand or client managed inside a workspace.",
       "type": "object",
       "properties": {
-        "workspaceId": {
-          "type": "string",
-          "description": "Workspace ID this client belongs to",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "ownerId": {
-          "type": "string",
-          "description": "Workspace owner UID",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "authorId": {
-          "type": "string",
-          "description": "UID of the user who created the client",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "name": {
-          "type": "string",
-          "description": "Client name",
-          "minLength": 1,
-          "maxLength": 100
-        },
-        "handle": {
-          "type": "string",
-          "description": "Social handle",
-          "minLength": 1,
-          "maxLength": 100
-        },
-        "color": {
-          "type": "string",
-          "description": "Hex color code for the client",
-          "minLength": 4,
-          "maxLength": 20
-        },
-        "notes": {
-          "type": "string",
-          "description": "Internal studio notes for this client",
-          "minLength": 0,
-          "maxLength": 1000
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Creation timestamp"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Last update timestamp"
-        }
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "handle": { "type": "string" },
+        "color": { "type": "string" },
+        "notes": { "type": "string" },
+        "socialUrl": { "type": "string" },
+        "socialLinks": { "type": "array" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["workspaceId", "ownerId", "authorId", "name", "handle", "color", "notes", "createdAt", "updatedAt"]
+      "required": ["workspaceId", "ownerId", "authorId", "memberUids", "name", "handle", "color", "notes", "createdAt", "updatedAt"]
     },
     "Post": {
       "title": "Post",
-      "description": "A scheduled or planned social media post within a workspace.",
+      "description": "A planned, reviewed, approved, or scheduled social media post.",
       "type": "object",
       "properties": {
-        "workspaceId": {
-          "type": "string",
-          "description": "Workspace ID this post belongs to",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "ownerId": {
-          "type": "string",
-          "description": "Workspace owner UID",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "authorId": {
-          "type": "string",
-          "description": "UID of the team member who created the post",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "clientId": {
-          "type": "string",
-          "description": "Associated client ID",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "clientName": {
-          "type": "string",
-          "description": "Associated client name",
-          "minLength": 1,
-          "maxLength": 100
-        },
-        "date": {
-          "type": "string",
-          "description": "Scheduled date in YYYY-MM-DD format",
-          "minLength": 10,
-          "maxLength": 10
-        },
-        "status": {
-          "type": "string",
-          "description": "Workflow status of the post",
-          "enum": ["Planned", "In review", "Approved", "Scheduled", "Published"]
-        },
-        "category": {
-          "type": "string",
-          "description": "Content pillar category",
-          "enum": ["POST", "TIPS", "BEHIND THE SCENES", "QUOTE", "EDUCATE", "ENGAGE", "RELAX"]
-        },
-        "platform": {
-          "type": "string",
-          "description": "Target social media platform",
-          "enum": ["Instagram", "Facebook", "LinkedIn", "Twitter", "TikTok", "Other"]
-        },
-        "title": {
-          "type": "string",
-          "description": "Post title",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "caption": {
-          "type": "string",
-          "description": "Post caption copy",
-          "minLength": 0,
-          "maxLength": 5000
-        },
-        "mediaUrl": {
-          "type": "string",
-          "description": "Primary media URL attached to the post",
-          "minLength": 0,
-          "maxLength": 2000
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp"
-        }
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "campaign": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["Planned", "In review", "Approved", "Scheduled", "Published"] },
+        "category": { "type": "string", "enum": ["POST", "TIPS", "BEHIND THE SCENES", "QUOTE", "EDUCATE", "ENGAGE", "RELAX"] },
+        "platform": { "type": "string", "enum": ["Instagram", "Facebook", "LinkedIn", "Twitter", "TikTok", "YouTube", "Other"] },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "media": { "type": "array" },
+        "createdByName": { "type": "string" },
+        "createdByEmail": { "type": "string" },
+        "createdByRole": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "submittedByEmail": { "type": "string" },
+        "submittedByRole": { "type": "string" },
+        "activityLog": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["workspaceId", "ownerId", "authorId", "clientId", "clientName", "date", "status", "category", "platform", "title", "caption", "mediaUrl", "createdAt", "updatedAt"]
+      "required": ["workspaceId", "ownerId", "authorId", "memberUids", "clientId", "clientName", "date", "status", "category", "platform", "title", "caption", "mediaUrl", "createdAt", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "A multi-post marketing campaign tied to a client.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "name": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "description": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "metaAdLink": { "type": "string" },
+        "externalLinks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "ownerId", "authorId", "memberUids", "name", "description", "createdAt", "updatedAt"]
+    },
+    "Idea": {
+      "title": "Idea",
+      "description": "A creative content concept in the Ideas Bank.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "category": { "type": "string", "enum": ["POST", "TIPS", "BEHIND THE SCENES", "QUOTE", "EDUCATE", "ENGAGE", "RELAX"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "ownerId", "authorId", "memberUids", "title", "description", "clientId", "clientName", "category", "createdAt", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "A reusable media asset in the studio Media Library.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video"] },
+        "url": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "duration": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "ownerId", "authorId", "memberUids", "title", "type", "createdAt", "updatedAt"]
+    },
+    "StudioNotification": {
+      "title": "StudioNotification",
+      "description": "Approval, feedback, or comment notification for workspace members.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "postId": { "type": "string" },
+        "postTitle": { "type": "string" },
+        "clientName": { "type": "string" },
+        "type": { "type": "string", "enum": ["submitted_for_review", "approved", "changes_requested", "comment", "client_feedback"] },
+        "message": { "type": "string" },
+        "comment": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "targetSummary": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "ownerId", "authorId", "memberUids", "postId", "postTitle", "clientName", "type", "message", "actorName", "actorEmail", "read", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/workspaces/{workspaceId}": {
       "schema": { "$ref": "#/entities/Workspace" },
-      "description": "Private studio workspaces owned by users."
+      "description": "Multi-tenant studio workspaces."
     },
     "/workspaces/{workspaceId}/members/{memberId}": {
       "schema": { "$ref": "#/entities/WorkspaceMember" },
-      "description": "Subcollection of team members and their assigned roles for a workspace."
+      "description": "Workspace team members and roles."
     },
     "/workspaces/{workspaceId}/clients/{clientId}": {
       "schema": { "$ref": "#/entities/Client" },
-      "description": "Subcollection of clients belonging to a specific workspace."
+      "description": "Clients managed within the workspace."
     },
     "/workspaces/{workspaceId}/posts/{postId}": {
       "schema": { "$ref": "#/entities/Post" },
-      "description": "Subcollection of posts belonging to a specific workspace."
+      "description": "Scheduled and planned content posts."
+    },
+    "/workspaces/{workspaceId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Marketing campaigns grouping posts."
+    },
+    "/workspaces/{workspaceId}/ideas/{ideaId}": {
+      "schema": { "$ref": "#/entities/Idea" },
+      "description": "Content ideas bank."
+    },
+    "/workspaces/{workspaceId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Studio media library assets."
+    },
+    "/workspaces/{workspaceId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/StudioNotification" },
+      "description": "Team activity & approval notifications."
     }
   }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PostNote</string>
+    <string name="tagline_studio">Social studio &amp; client approval calendar</string>
+    <string name="sign_in_headline">Organize your studio\'s content pipeline.</string>
+    <string name="sign_in_subheadline">Multi-tenant editorial workspaces, live client approval portals, and Gemini-powered campaign drafting.</string>
+    <string name="sign_in_google_cta">Continue with Google</string>
+    <string name="sign_in_privacy_note">Private by default. Every studio workspace and client portal is isolated inside your authenticated Google account.</string>
+    <string name="cd_open_drawer">Open studio navigation menu</string>
+    <string name="cd_notifications">Open workspace notifications</string>
+    <string name="cd_create_post">Create a new scheduled post</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_media_preview">Post media attachment preview</string>
+    <string name="cd_close_dialog">Close dialog</string>
+    <string name="error_network_offline">Offline mode: changes sync automatically when connection returns.</string>
+</resources>
